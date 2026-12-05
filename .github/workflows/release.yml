@@ -60,6 +60,7 @@ jobs:
       - name: Package Linux executable
         if: runner.os == 'Linux'
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           binary="TunnelPair-linux-$(go env GOARCH)"
           go build -tags desktop,production,webkit2_41 -trimpath -o "build/bin/$binary" .
           mkdir -p dist
