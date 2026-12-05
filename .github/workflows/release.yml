@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows-amd64
+            runner: windows-2025
+          - target: macos-arm64
+            runner: macos-15
+          - target: linux-amd64
+            runner: ubuntu-24.04
+            container: debian:bookworm
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+            container: debian:bookworm
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install Debian build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.x'
+
+      - name: Run unit tests
+        run: go test -tags webkit2_41 ./...
+
+      - name: Build Windows executable
+        if: runner.os == 'Windows'
+        run: go build -tags desktop,production -trimpath -ldflags="-H windowsgui" -o dist/TunnelPair.exe .
+
+      - name: Package macOS app
+        if: runner.os == 'macOS'
+        run: |
+          ./build-mac.sh
+          mkdir -p dist
+          ditto -c -k --keepParent build/bin/TunnelPair.app dist/TunnelPair-macos-arm64.zip
+
+      - name: Package Linux executable
+        if: runner.os == 'Linux'
+        run: |
+          binary="TunnelPair-linux-$(go env GOARCH)"
+          go build -tags desktop,production,webkit2_41 -trimpath -o "build/bin/$binary" .
+          mkdir -p dist
+          tar -czf "dist/$binary.tar.gz" -C build/bin "$binary"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Attach binaries and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "TunnelPair $TAG" --generate-notes
