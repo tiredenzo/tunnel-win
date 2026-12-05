@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TunnelPair</title>
+<link rel="stylesheet" href="app.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header><div class="mark" aria-hidden="true">⇄</div><div><h1>TunnelPair</h1><p>Private file transfer between two devices</p></div></header>
+<section class="status"><span id="relay" class="badge">Offline</span><button id="connection" disabled>Connect to relay</button></section>
+<p id="relayError" class="error" role="status" hidden></p>
+<p id="error" class="error" role="alert" hidden></p>
+<section class="card" id="trustPrompt" aria-labelledby="trustTitle" hidden>
+<h2 id="trustTitle" tabindex="-1">Trust this SSH relay?</h2>
+<p>Compare this fingerprint with the one your relay administrator provides.</p>
+<dl><dt>Relay</dt><dd id="trustEndpoint"></dd><dt>Ed25519 host key fingerprint</dt><dd id="trustFingerprint"></dd></dl>
+<div class="actions"><button id="trustRelay" class="primary">Trust this relay</button><button id="cancelTrust">Cancel</button></div>
+</section>
+<section class="card" id="sendzone">
+<h2>Send a file or folder</h2><p>Drop one item here or choose it from your computer.</p>
+<div class="actions"><button id="choose" class="primary" disabled>Send file…</button><button id="chooseFolder" disabled>Send folder…</button></div>
+</section>
+<section class="card" id="transfer" hidden>
+<div class="line"><h2 id="direction"></h2><span id="phase" class="badge"></span></div>
+<strong id="name"></strong><progress id="meter" max="1" value="0"></progress>
+<p id="count"></p><p id="detail"></p>
+<div class="actions"><button class="primary" id="accept" hidden>Accept and save…</button><button id="decline" hidden>Decline</button><button id="cancel" hidden>Cancel transfer</button></div>
+</section>
+<details id="settings" class="card">
+<summary>Pairing and relay settings</summary>
+<fieldset id="fields">
+<legend>Relay connection</legend>
+<div class="inputs"><label>SSH hostname or IP<input id="Host" placeholder="relay.example.org" spellcheck="false" autocomplete="off"></label><label>SSH port<input id="Port" type="number" min="1" max="65535"></label></div>
+<label>Relay account<input id="User" spellcheck="false"></label>
+<label>Other device’s pairing code<input id="PeerCode" placeholder="tw1-…" spellcheck="false"></label>
+<p class="hint">Exchange codes through a trusted channel.</p>
+</fieldset>
+<h3>This device</h3>
+<label for="PairCode">Pairing code</label><div class="input-action"><input readonly id="PairCode"><button aria-label="Copy pairing code" id="copyPair">Copy</button></div>
+<label for="SSHKey">This device’s public SSH key</label><div class="input-action"><input readonly id="SSHKey"><button aria-label="Copy this device’s public SSH key" id="copySSH">Copy</button></div>
+<p class="hint">Give this public key to your relay administrator.</p>
+</details>
+</main>
+</body>
+</html>

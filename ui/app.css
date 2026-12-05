@@ -1,0 +1,26 @@
+:root { color-scheme: light dark; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #192d36; background: #f3f6f6; --card: #fff; --edge: #cbd6d7; --muted: #52656c; --accent: #08675e; --soft: #e0f2ed; --error: #9b3024; }
+* { box-sizing: border-box; }
+body { margin: 0; } main { max-width: 860px; margin: 0 auto; padding: 28px; }
+header,.line,.status,.actions,.input-action { display: flex; align-items: center; gap: 12px; }
+header { margin-bottom: 18px; } .mark { background: var(--accent); color: white; padding: 3px 12px; border-radius: 12px; font-size: 32px; }
+h1,h2,h3,p { margin: 0; } h1 { font-size: 25px; letter-spacing: -.7px; } h2 { font-size: 19px; } h3 { margin-top: 16px; }
+p { color: var(--muted); } .hint { font-size: 13px; margin-top: 3px; }
+.line,.status { justify-content: space-between; } .status { border-top: 1px solid var(--edge); padding-top: 14px; }
+.card { margin-top: 14px; padding: 19px; border: 1px solid var(--edge); background: var(--card); border-radius: 12px; }
+#trustPrompt dd { margin: 2px 0 8px; font-family: monospace; overflow-wrap: anywhere; }
+#sendzone { --wails-drop-target: drop; } #sendzone.wails-drop-target-active { outline: 2px dashed var(--accent); }
+#sendzone .actions { margin-top: 12px; }
+.badge { border-radius: 20px; background: var(--soft); padding: 4px 10px; font-size: 13px; color: var(--accent); font-weight: 650; }
+button, input { font: inherit; } button,input { border: 1px solid var(--edge); border-radius: 7px; background: var(--card); color: inherit; padding: 7px 10px; }
+button { cursor: pointer; } button:disabled { opacity: .5; cursor: default; } .primary { background: var(--accent); border-color: var(--accent); color: white; }
+summary { font-weight: 650; cursor: pointer; } fieldset { border: 0; padding: 0; margin: 18px 0 0; }
+legend { font-weight: 650; padding: 0; } label { display: block; margin-top: 10px; font-size: 13px; font-weight: 550; }
+input { width: 100%; margin-top: 3px; } .inputs { display: grid; grid-template-columns: minmax(0,2fr) minmax(100px,1fr); gap: 12px; }
+.input-action { gap: 6px; } .input-action button { margin-top: 3px; }
+#name { display: block; margin: 12px 0 6px; overflow-wrap: anywhere; } progress { width: 100%; accent-color: var(--accent); }
+.actions { margin-top: 8px; } #detail,.error { overflow-wrap: anywhere; } .error { color: var(--error); margin-top: 8px; }
+[hidden] { display: none !important; }
+@media (prefers-color-scheme: dark) {
+:root { color: #e4efee; background: #172225; --card: #203034; --edge: #486064; --muted: #b2c5c6; --soft: #234a44; --accent: #9ae0cc; --error: #ffac98; }
+.primary,.mark { color: #143e36; }
+}
